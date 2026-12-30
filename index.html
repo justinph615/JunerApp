@@ -5,6 +5,9 @@
 <title>Juner</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#0c1012">
+<meta name="color-scheme" content="dark light">
+<meta name="supported-color-schemes" content="dark light">
+<meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
@@ -722,6 +725,7 @@ function themeColors(t){
 function applyTheme(t){
   var st=document.documentElement.style,cols=themeColors(t);
   Object.keys(cols).forEach(function(k){st.setProperty('--'+k,css(cols[k]))});
+  st.colorScheme=lum(cols.page)<0.18?'dark':'light';
   var pg=cols.page,m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content','rgb('+Math.round(pg[0])+','+Math.round(pg[1])+','+Math.round(pg[2])+')');
 }
