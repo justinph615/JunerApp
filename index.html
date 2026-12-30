@@ -715,7 +715,7 @@ function smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 var themeVars={};
 function worst(c,bgs){return Math.min.apply(null,bgs.map(function(b){return ratio(c,b)}))}
 function themeColors(t){
-  var out={},u=t<=0.62?t/0.62*0.5:(t<=0.7?0.5+(t-0.62)/0.08*0.25:0.75+(t-0.7)/0.3*0.25);
+  var out={},u=t<=0.665?t/0.665*0.5:(t<=0.695?0.5+(t-0.665)/0.03*0.25:0.75+(t-0.695)/0.305*0.25);
   Object.keys(PAL).forEach(function(k){out[k]=stop(PAL[k],t)});
   Object.keys(GLASS).forEach(function(k){out[k]=stop(GLASS[k],u)});
   var a=smooth(0.04,0.3,lum(out.glass));
