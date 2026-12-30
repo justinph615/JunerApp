@@ -691,9 +691,9 @@ var GLASS={
 /* name, dark value, light value, bright fallback, dark fallback, what it sits on, minimum contrast */
 var INK=[
   ['amber','#ffb23e','#4f2a00','#ffd27a','#2a1600','glass',4.5],
-  ['amber-dim','#9a6f2a','#5a3d10','#e0b968','#2a1f0c','glass',3],
+  ['amber-dim','#9a6f2a','#5a3d10','#e0b968','#2a1f0c','glass',3.6],
   ['scale','#ecdcba','#2f2614','#f6ecd2','#2a2214','glass',4.5],
-  ['scale-dim','#8f8164','#54482c','#c4b48f','#40371f','glass',3],
+  ['scale-dim','#8f8164','#54482c','#d2c4a0','#33290f','glass',4],
   ['led','#ffb23e','#a35a00','#ffd27a','#4a2800','plate',3]
 ];
 function px(c){
@@ -733,8 +733,8 @@ function themeColors(t){
 function applyTheme(t){
   var st=document.documentElement.style,cols=themeColors(t);
   Object.keys(cols).forEach(function(k){st.setProperty('--'+k,css(cols[k]))});
-  var gl=smooth(0.04,0.3,lum(cols.glass));
-  st.setProperty('--sb-f',(0.45+0.5*gl).toFixed(2));st.setProperty('--sb-p',(0.55+0.4*gl).toFixed(2));
+  var gl=smooth(0.012,0.085,lum(cols.glass));
+  st.setProperty('--sb-f',(0.45+0.55*gl).toFixed(2));st.setProperty('--sb-p',(0.55+0.45*gl).toFixed(2));
   st.colorScheme=lum(cols.page)<0.18?'dark':'light';
   var pg=cols.page,m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content','rgb('+Math.round(pg[0])+','+Math.round(pg[1])+','+Math.round(pg[2])+')');
