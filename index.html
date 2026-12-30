@@ -50,7 +50,8 @@ button{font:inherit;color:inherit}
 .controls{grid-area:controls;display:grid;gap:14px;min-width:0}
 .unit-top{grid-area:top;display:flex;justify-content:space-between;align-items:center;gap:8px 14px;flex-wrap:wrap}
 .brand{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:.08em;line-height:1}
-.brand small{font-size:.56em;font-weight:600;letter-spacing:.06em;color:var(--ink-dim);margin-left:.2em}
+.brand{flex:1 1 0;min-width:0}
+.brand small{display:block;font-size:.5em;font-weight:600;letter-spacing:.05em;line-height:1.25;margin-top:.45em;color:var(--ink-dim)}
 .lamps{display:flex;gap:14px}
 .lamp{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);display:flex;align-items:center;gap:6px}
 .lamp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px var(--sh)}
@@ -74,8 +75,8 @@ button{font:inherit;color:inherit}
 .ps{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.26em;text-transform:uppercase;min-height:1.4em}
 .rt{font-family:var(--font-mono);font-size:12px;color:var(--amber-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
 .freq.probe{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap}
-.lcd.standby .freq{opacity:.45;text-shadow:none}
-.lcd.standby .ps{opacity:.55}
+.lcd.standby .freq{opacity:var(--sb-f,.45);text-shadow:none}
+.lcd.standby .ps{opacity:var(--sb-p,.55)}
 
 /* dial tape */
 .dial{
@@ -155,6 +156,11 @@ button{font:inherit;color:inherit}
 .row .n{min-width:0}
 .row .n b{display:block;font-weight:600;font-size:15px}
 .row .n small{display:block;font-size:12px;color:var(--ink-dim)}
+.row{position:relative}
+.row::before{content:"";position:absolute;inset:2px 0;border-radius:8px;background:var(--led);opacity:0;transition:opacity .25s;pointer-events:none}
+.row.tuned::before{opacity:.16}
+.row.tuned .f,.row.tuned .n b{color:var(--led-t,var(--led))}
+.row.tuned .n small{color:var(--ink)}
 .row .dot{width:10px;height:10px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px var(--sh)}
 .row.tuned .dot{background:var(--led);box-shadow:0 0 10px var(--led)}
 .row:hover{background:var(--hl)}
@@ -207,7 +213,7 @@ button{font:inherit;color:inherit}
 <main class="shell">
   <section class="unit" aria-label="FM tuner">
     <header class="unit-top">
-      <div class="brand">Juner <small>(Justin's FM Tuner)</small></div>
+      <div class="brand">Juner <small>(Justin's Favorite Radio Stations)</small></div>
       <div class="lamps">
         <span class="lamp" id="lampTuned">Off</span>
       </div>
@@ -523,11 +529,11 @@ function buildPresets(){
   presets.forEach(function(p,i){
     var b=document.createElement('button');
     b.type='button';b.className='pre';
-    b.innerHTML='<b>P'+(i+1)+'</b><span></span>';
+    b.innerHTML='<span></span>';
     var timerH=null,held=false;
     function store(){
       presets[i]=Math.round(freq*10)/10;
-      held=true;paintPresets();save();flash('P'+(i+1)+' stored '+fmt(presets[i]));
+      held=true;paintPresets();save();flash('Preset stored '+fmt(presets[i]));
     }
     b.addEventListener('pointerdown',function(){held=false;clearTimeout(timerH);timerH=setTimeout(store,650)});
     ['pointerup','pointerleave','pointercancel'].forEach(function(ev){b.addEventListener(ev,function(){clearTimeout(timerH)})});
@@ -576,7 +582,7 @@ function render(){
   var tl=!!(on&&s>0.85&&st&&st.status==='live');
   $('lampTuned').classList.toggle('on',tl);
   $('lampTuned').textContent=tl?'On':'Off';
-  listEls.forEach(function(o){o.el.classList.toggle('tuned',st===o.st&&s>0.55)});
+  listEls.forEach(function(o){o.el.classList.toggle('tuned',!!(on&&st===o.st&&s>0.55))});
   var rr=Math.round(freq*10)/10;
   preEls.forEach(function(b,i){b.classList.toggle('on',presets[i]!=null&&Math.abs(presets[i]-rr)<0.05)});
   updateMedia();
@@ -684,10 +690,10 @@ var GLASS={
 };
 /* name, dark value, light value, bright fallback, dark fallback, what it sits on, minimum contrast */
 var INK=[
-  ['amber','#ffb23e','#7a4400','#ffd27a','#2e1a00','glass',3.5],
-  ['amber-dim','#9a6f2a','#6a5530','#e0b968','#2a1f0c','glass',3],
-  ['scale','#ecdcba','#3d3322','#f6ecd2','#2a2214','glass',3.5],
-  ['scale-dim','#8f8164','#6b5f45','#c4b48f','#40371f','glass',3],
+  ['amber','#ffb23e','#4f2a00','#ffd27a','#2a1600','glass',4.5],
+  ['amber-dim','#9a6f2a','#5a3d10','#e0b968','#2a1f0c','glass',3],
+  ['scale','#ecdcba','#2f2614','#f6ecd2','#2a2214','glass',4.5],
+  ['scale-dim','#8f8164','#54482c','#c4b48f','#40371f','glass',3],
   ['led','#ffb23e','#a35a00','#ffd27a','#4a2800','plate',3]
 ];
 function px(c){
@@ -703,9 +709,10 @@ function smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 var themeVars={};
 function worst(c,bgs){return Math.min.apply(null,bgs.map(function(b){return ratio(c,b)}))}
 function themeColors(t){
-  var out={},g=smooth(0.42,0.58,t),a=smooth(0.5,0.78,t);
+  var out={},u=t*t*t*(t*(6*t-15)+10);
   Object.keys(PAL).forEach(function(k){out[k]=stop(PAL[k],t)});
-  Object.keys(GLASS).forEach(function(k){out[k]=stop(GLASS[k],t)});
+  Object.keys(GLASS).forEach(function(k){out[k]=stop(GLASS[k],u)});
+  var a=smooth(0.04,0.3,lum(out.glass));
   var ui=[out.page,out.plate,out.key];
   var iL=px('#e6e6e6'),iD=px('#1c1c1c');
   out['ink']=worst(iL,ui)>=worst(iD,ui)?iL:iD;
@@ -720,11 +727,14 @@ function themeColors(t){
     }
     out[d[0]]=c;
   });
+  out['led-t']=ratio(out.led,out.page)>=3.6?out.led:out.ink;
   return out;
 }
 function applyTheme(t){
   var st=document.documentElement.style,cols=themeColors(t);
   Object.keys(cols).forEach(function(k){st.setProperty('--'+k,css(cols[k]))});
+  var gl=smooth(0.04,0.3,lum(cols.glass));
+  st.setProperty('--sb-f',(0.45+0.5*gl).toFixed(2));st.setProperty('--sb-p',(0.55+0.4*gl).toFixed(2));
   st.colorScheme=lum(cols.page)<0.18?'dark':'light';
   var pg=cols.page,m=document.querySelector('meta[name="theme-color"]');
   if(m)m.setAttribute('content','rgb('+Math.round(pg[0])+','+Math.round(pg[1])+','+Math.round(pg[2])+')');
