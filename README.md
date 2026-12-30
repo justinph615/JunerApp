@@ -1,1 +1,1 @@
-justinph615.github.io/JunerApp/?v=3
+justinph615.github.io/JunerApp
