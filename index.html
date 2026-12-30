@@ -132,7 +132,7 @@ button{font:inherit;color:inherit}
 .theme:focus-visible{outline:2px solid var(--led);outline-offset:3px}
 .theme .ico{width:18px;height:18px;fill:none;stroke:var(--ink-dim);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .vt{position:relative;width:100%;height:100%;--t:0}
-.groove{position:absolute;left:50%;top:12px;bottom:12px;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(180deg,#ebe6da,#1f2629);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1px var(--key-edge)}
+.groove{position:absolute;left:50%;top:12px;bottom:12px;width:6px;margin-left:-3px;border-radius:3px;background:linear-gradient(180deg,#e6e2d8,#a8a8a8,#5c5c5c,#222222,#0c1012);box-shadow:inset 0 1px 2px rgba(0,0,0,.5),0 0 0 1px var(--key-edge)}
 .thumb{
   position:absolute;left:50%;bottom:calc((100% - 24px) * var(--t));width:32px;height:24px;margin-left:-16px;border-radius:6px;
   background:linear-gradient(180deg,var(--key-hi),var(--key));border:1px solid var(--key-edge);
@@ -655,17 +655,29 @@ function setupMedia(){
 }
 
 /* ---------- theme: dark (0) to light beige gray (1) ---------- */
-var PAL={
-  'page':['#0c1012','#d6d1c6'],'plate':['#252c2f','#e4dfd3'],'plate-hi':['#323b3f','#f1ede4'],'plate-lo':['#181d20','#d3cdc0'],
-  'key':['#2e373b','#dad4c7'],'key-hi':['#3b464b','#eee9df'],'key-edge':['#0e1214','#a59e8d'],'well':['#12171a','#bfb8a8'],
-  'hl':['rgba(255,255,255,.09)','rgba(255,255,255,.6)'],'sh':['rgba(0,0,0,.55)','rgba(70,58,35,.30)'],
+var PAL={ /* stops: original dark, dark gray, medium gray, light gray, off-white beige */
+  'page':['#0c1012','#222222','#484848','#b4b4b4','#e6e2d8'],
+  'plate':['#252c2f','#333333','#565656','#c6c6c6','#f0ece3'],
+  'plate-hi':['#323b3f','#444444','#686868','#d8d8d8','#f8f5ee'],
+  'plate-lo':['#181d20','#262626','#3e3e3e','#a8a8a8','#dcd7cb'],
+  'key':['#2e373b','#3a3a3a','#606060','#cecece','#ebe7dd'],
+  'key-hi':['#3b464b','#4c4c4c','#747474','#dedede','#f6f3ec'],
+  'key-edge':['#0e1214','#141414','#303030','#8a8a8a','#aaa597'],
+  'well':['#12171a','#1c1c1c','#3a3a3a','#9c9c9c','#cbc6ba'],
+  'hl':['rgba(255,255,255,.09)','rgba(255,255,255,.1)','rgba(255,255,255,.22)','rgba(255,255,255,.42)','rgba(255,255,255,.6)'],
+  'sh':['rgba(0,0,0,.55)','rgba(0,0,0,.5)','rgba(0,0,0,.4)','rgba(40,40,40,.28)','rgba(70,66,55,.30)'],
   'needle':['#ff4a2b','#c8301a'],'led-glow':['rgba(255,178,62,.55)','rgba(163,90,0,.35)']
 };
 var GLASS={
-  'glass':['#0d0f0c','#d4cebd'],'glass-hi':['#1d1810','#e2dccb'],'dial-top':['#14110b','#c9c2af'],'meter-off':['#2b2216','#bdb59f'],
-  'lcd-edge':['#000000','#9a927e'],'lcd-in':['rgba(0,0,0,1)','rgba(70,58,35,.35)'],
-  'dial-glow':['rgba(255,178,62,.24)','rgba(255,255,255,.35)'],
-  'glow':['rgba(255,178,62,.5)','rgba(133,75,0,0)'],'glow-s':['rgba(255,178,62,.6)','rgba(133,75,0,0)']
+  'glass':['#0d0f0c','#262626','#3a3a3a','#b0b0b0','#dcd8cc'],
+  'glass-hi':['#1d1810','#333333','#484848','#c0c0c0','#e8e4d9'],
+  'dial-top':['#14110b','#2c2c2c','#525252','#a8a8a8','#d2cec2'],
+  'meter-off':['#2b2216','#3a3a3a','#686868','#989898','#bdb8aa'],
+  'lcd-edge':['#000000','#0e0e0e','#2e2e2e','#7a7a7a','#9a968a'],
+  'lcd-in':['rgba(0,0,0,1)','rgba(0,0,0,.9)','rgba(0,0,0,.65)','rgba(50,50,50,.4)','rgba(70,65,50,.3)'],
+  'dial-glow':['rgba(255,178,62,.24)','rgba(255,178,62,.2)','rgba(255,178,62,.12)','rgba(255,255,255,.2)','rgba(255,255,255,.35)'],
+  'glow':['rgba(255,178,62,.5)','rgba(255,178,62,.4)','rgba(255,178,62,.2)','rgba(133,75,0,0)','rgba(133,75,0,0)'],
+  'glow-s':['rgba(255,178,62,.6)','rgba(255,178,62,.5)','rgba(255,178,62,.25)','rgba(133,75,0,0)','rgba(133,75,0,0)']
 };
 /* name, dark value, light value, bright fallback, dark fallback, what it sits on, minimum contrast */
 var INK=[
@@ -680,6 +692,7 @@ function px(c){
   var m=c.match(/[\d.]+/g).map(Number);return [m[0],m[1],m[2],m.length>3?m[3]:1];
 }
 function mix(a,b,t){return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t]}
+function stop(arr,t){var n=arr.length-1,x=Math.max(0,Math.min(1,t))*n,i=Math.min(n-1,Math.floor(x));return mix(px(arr[i]),px(arr[i+1]),x-i)}
 function css(c){return 'rgba('+Math.round(c[0])+','+Math.round(c[1])+','+Math.round(c[2])+','+Math.round(c[3]*1000)/1000+')'}
 function lum(c){function f(v){v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4)}return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2])}
 function ratio(a,b){var x=lum(a),y=lum(b);if(x<y){var z=x;x=y;y=z}return (x+0.05)/(y+0.05)}
@@ -687,14 +700,14 @@ function smooth(a,b,x){x=Math.max(0,Math.min(1,(x-a)/(b-a)));return x*x*(3-2*x)}
 var themeVars={};
 function worst(c,bgs){return Math.min.apply(null,bgs.map(function(b){return ratio(c,b)}))}
 function themeColors(t){
-  var out={},g=smooth(0.42,0.58,t),a=smooth(0.35,0.65,t);
-  Object.keys(PAL).forEach(function(k){out[k]=mix(px(PAL[k][0]),px(PAL[k][1]),t)});
-  Object.keys(GLASS).forEach(function(k){out[k]=mix(px(GLASS[k][0]),px(GLASS[k][1]),g)});
+  var out={},g=smooth(0.42,0.58,t),a=smooth(0.5,0.78,t);
+  Object.keys(PAL).forEach(function(k){out[k]=stop(PAL[k],t)});
+  Object.keys(GLASS).forEach(function(k){out[k]=stop(GLASS[k],t)});
   var ui=[out.page,out.plate,out.key];
-  var iL=px('#dde3e5'),iD=px('#1f1d19');
+  var iL=px('#e6e6e6'),iD=px('#1c1c1c');
   out['ink']=worst(iL,ui)>=worst(iD,ui)?iL:iD;
-  var dim=mix(px('#8e9ca2'),px('#5f5a50'),t);
-  if(worst(dim,ui)<3){var H=px('#c3ced2'),L=px('#3a372f');dim=worst(H,ui)>=worst(L,ui)?H:L}
+  var dim=stop(['#8e9ca2','#979797','#c8c8c8','#4a4a4a','#5e5b54'],t);
+  if(worst(dim,ui)<3){var H=px('#d6d6d6'),L=px('#333333');dim=worst(H,ui)>=worst(L,ui)?H:L}
   out['ink-dim']=dim;
   INK.forEach(function(d){
     var c=mix(px(d[1]),px(d[2]),d[5]==='glass'?a:t),bg=out[d[5]];
