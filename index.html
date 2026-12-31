@@ -294,7 +294,7 @@ button{font:inherit;color:inherit}
 
   </section>
 
-  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 18</span></p>
+  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 19</span></p>
 </main>
 
 <script>
@@ -380,23 +380,32 @@ function loadHls(cb){
 }
 (function(){var go=function(){var a=document.createElement('audio');if(!a.canPlayType('application/vnd.apple.mpegurl'))loadHls(function(){})};
   if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1500)})();
-function setStatus(st,v){if(st.audio){st.status=v;render()}}
+function setStatus(st,v){if(st.audio){if(v==='error')st._errAt=performance.now();st.status=v;render()}}
 function failed(st,why){
   if(!st.audio)return;
+  if(st.curUrl&&/\.m3u8(\?|$)/i.test(st.curUrl)&&!st.jsTried&&!st.hls&&window.Hls!==null){
+    st.jsTried=true;st.status='connecting';start(st,st.curUrl,true);render();return;
+  }
   if(st.alt&&!st.triedAlt){st.triedAlt=true;st.status='connecting';start(st,st.alt);render();return}
   st.err=why||'';setStatus(st,'error');
 }
-function start(st,url){
-  var a=st.audio;
+function start(st,url,forceJs){
+  var a=st.audio;st.curUrl=url;
   if(st.hls){try{st.hls.destroy()}catch(e){}st.hls=null}
   var isHls=/\.m3u8(\?|$)/i.test(url);
-  if(isHls&&!a.canPlayType('application/vnd.apple.mpegurl')){
+  if(isHls&&(forceJs||!a.canPlayType('application/vnd.apple.mpegurl'))){
+    if(forceJs){try{a.removeAttribute('src');a.load()}catch(e){}}
     loadHls(function(Hls){
       if(st.audio!==a)return;
       if(!Hls||!Hls.isSupported()){failed(st,'player library not loaded');return}
       var h=new Hls();st.hls=h;
       h.loadSource(url);h.attachMedia(a);
-      h.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal)failed(st,'hls '+d.details)});
+      h.on(Hls.Events.ERROR,function(ev,d){
+        if(!(d&&d.fatal))return;
+        if(d.type===Hls.ErrorTypes.MEDIA_ERROR&&!st._mrec){st._mrec=true;try{h.recoverMediaError();return}catch(e){}}
+        if(d.type===Hls.ErrorTypes.NETWORK_ERROR&&!st._nrec){st._nrec=true;try{h.startLoad();return}catch(e){}}
+        failed(st,'hls '+d.details);
+      });
       var p=a.play();if(p&&p.catch)p.catch(function(e){failed(st,'play '+(e&&e.name||'blocked'))});
     });
   }else{
@@ -423,7 +432,7 @@ function connect(st){
     }
     pauseRadio();
   });
-  st.audio=a;st.status='connecting';st.triedAlt=false;
+  st.audio=a;st.status='connecting';st.triedAlt=false;st.jsTried=false;st._mrec=false;st._nrec=false;
   start(st,st.url);
   render();
 }
@@ -437,13 +446,14 @@ function disconnect(st){
 }
 
 /* ---------- tuning ---------- */
-var syncT=null;
+var syncT=null,pinSt=null;
 function syncConnections(){
   if(!on||paused)return;
   stations.forEach(function(st){
     var d=Math.abs(freq-st.freq),rc=st.warm||0.6;
     if(d<rc&&!st.audio)connect(st);
-    else if(d>rc+0.4&&st.audio)disconnect(st);
+    else if(d>rc+0.4&&st.audio&&st!==pinSt)disconnect(st);
+    else if(st.audio&&st.status==='error'&&d<rc&&performance.now()-(st._errAt||0)>8000){st._errAt=performance.now();refreshStream(st)}
     else if(st.audio&&st.audio.paused&&st.status!=='error'&&d<rc){var pr=st.audio.play();if(pr&&pr.catch)pr.catch(function(){})}
   });
   updateTuning(true);
@@ -469,17 +479,18 @@ function updateTuning(skipSync){
   render();
 }
 function setFreq(f){freq=Math.max(F0,Math.min(F1,f));updateTuning()}
-function cancelTween(){if(tween){cancelAnimationFrame(tween);tween=null}}
+function cancelTween(){if(tween){cancelAnimationFrame(tween);tween=null}pinSt=null}
 function tuneTo(target,ms){
   if(on&&paused)resumeRadio();
   cancelTween();
   var from=freq,t0=performance.now();
   ms=ms||Math.min(2200,260+130*Math.abs(target-from));
-  if(on){stations.forEach(function(st){if(!st.audio&&Math.abs(st.freq-target)<0.15)connect(st)})}
+  pinSt=null;
+  if(on){stations.forEach(function(st){if(Math.abs(st.freq-target)<0.15){pinSt=st;if(!st.audio)connect(st);else if(st.status==='error')refreshStream(st)}})}
   function step(now){
     var p=Math.min(1,(now-t0)/ms),e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
     setFreq(from+(target-from)*e);
-    if(p<1)tween=requestAnimationFrame(step);else{tween=null;setFreq(target);save()}
+    if(p<1)tween=requestAnimationFrame(step);else{tween=null;pinSt=null;setFreq(target);save()}
   }
   tween=requestAnimationFrame(step);
 }
@@ -506,7 +517,7 @@ function refreshStream(st){
   var a=st.audio;if(!a)return;
   if(st.hls){try{st.hls.destroy()}catch(e){}st.hls=null}
   try{a.removeAttribute('src');a.load()}catch(e){}
-  st.status='connecting';st.triedAlt=false;st.err='';
+  st.status='connecting';st.triedAlt=false;st.jsTried=false;st._mrec=false;st._nrec=false;st.err='';
   start(st,st.url);
 }
 function resumeRadio(){
@@ -624,7 +635,7 @@ function flash(text){
 function statusText(st){
   if(st.status==='live')return 'Live';
   if(st.status==='buffering')return 'Buffering…';
-  if(st.status==='error')return 'Stream unavailable'+(st.err?' ('+st.err+')':'');
+  if(st.status==='error')return 'Connecting…';   /* no error text; the app retries by itself */
   return 'Connecting…';
 }
 function render(){
