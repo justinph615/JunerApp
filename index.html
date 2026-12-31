@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 51 -->
+  <!-- Juner build 52 -->
 </main>
 
 <script>
@@ -330,6 +330,7 @@ var ctx=null,staticG=null,hlsLoading=null;
 var on=false,squelch=true,vol=100,themeT=0,themeOpen=true,paused=false,freq=100.3,cw=360,tween=null,msg='',msgUntil=0;
 var DEF=[88.3,90.7,92.3,93.1,93.9,97.1,97.9,100.3,103.5,104.3,105.1,105.9,106.7,107.5];
 var presets=DEF.slice();
+var offLit=-1;   /* preset lit by hand while the radio is off */
 var cur={st:null,s:0};
 var custom=[];
 
@@ -626,8 +627,23 @@ function resumeRadio(){
   syncConnections();updateTuning();
   render();
 }
+var cc=null;
+function clickSnd(){   /* soft mechanical click for the keys while the radio is off */
+  if(!AC||on)return;
+  try{
+    if(!cc)cc=new AC();
+    if(cc.state==='suspended')cc.resume();
+    var n=Math.floor(cc.sampleRate*0.022),buf=cc.createBuffer(1,n,cc.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var src=cc.createBufferSource();src.buffer=buf;
+    var f=cc.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=0.9;
+    var g=cc.createGain();g.gain.value=0.55;
+    src.connect(f);f.connect(g);g.connect(cc.destination);src.start();
+  }catch(err){}
+}
+document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.key,.pre');if(t)clickSnd()},true);
 function setPower(v){
-  on=v;paused=false;
+  on=v;paused=false;offLit=-1;
   if(on){
     if(AC){if(!ctx)initAudio();ctx.resume()}
     syncConnections();
@@ -707,7 +723,12 @@ function buildPresets(){
     b.addEventListener('click',function(e){
       if(held){held=false;return}
       if(e.detail===0&&e.shiftKey){store();return}
-      if(presets[i]!=null)tuneTo(presets[i]);
+      if(presets[i]==null)return;
+      if(!on){   /* radio off: the key toggles lit / unlit like a latching button */
+        if(offLit===i){offLit=-1;render();return}
+        tuneTo(presets[i]);offLit=i;render();return;
+      }
+      tuneTo(presets[i]);
     });
     box.appendChild(b);preEls.push(b);
   });
@@ -755,7 +776,8 @@ function render(){
   $('lampTuned').textContent=tl?'On':'Off';
   listEls.forEach(function(o){o.el.classList.toggle('tuned',!!(live&&st===o.st&&s>0.55))});
   var rr=Math.round(freq*10)/10;
-  preEls.forEach(function(b,i){b.classList.toggle('on',presets[i]!=null&&Math.abs(presets[i]-rr)<0.05)});
+  if(offLit>=0&&(on||presets[offLit]==null||(!tween&&Math.abs(presets[offLit]-rr)>=0.05)))offLit=-1;
+  preEls.forEach(function(b,i){b.classList.toggle('on',on?(presets[i]!=null&&Math.abs(presets[i]-rr)<0.05):offLit===i)});
   updateMedia();
 }
 function rebuildAll(){buildTape();buildList();updateTuning()}
