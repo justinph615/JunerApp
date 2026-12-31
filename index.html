@@ -139,7 +139,7 @@ button{font:inherit;color:inherit}
 .key svg .f{fill:currentColor;stroke:none}
 .pwr{min-height:64px;border-radius:32px}
 .pwr[aria-pressed="true"]{color:#ffb23e;box-shadow:inset 0 1px 0 var(--hl),0 0 0 2px #ffb23e,0 0 16px rgba(255,178,62,.55)}
-.pwr[aria-pressed="true"] svg{filter:drop-shadow(0 0 4px #ffb23e)}
+.pwr[aria-pressed="true"] svg{filter:drop-shadow(1px 0 0 var(--pw-ol,transparent)) drop-shadow(-1px 0 0 var(--pw-ol,transparent)) drop-shadow(0 1px 0 var(--pw-ol,transparent)) drop-shadow(0 -1px 0 var(--pw-ol,transparent)) drop-shadow(0 0 4px #ffb23e)}
 
 /* presets */
 .presets{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
@@ -303,7 +303,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 34 -->
+  <!-- Juner build 35 -->
 </main>
 
 <script>
@@ -920,6 +920,7 @@ function themeColors(t){
   out['glow']=mix(out['glow'],[gc[0],gc[1],gc[2],0.6,1],a);
   out['glow-s']=mix(out['glow-s'],[gc[0],gc[1],gc[2],0.7,1],a);
   out['glow-l']=[gc[0],gc[1],gc[2],0.55*a,1];
+  out['pw-ol']=[48,48,48,0.95*smooth(0.12,0.45,lum(out.key)),1];   /* dark gray edge on the power symbol for light themes */
   out['led-t']=ratio(out.led,out.page)>=3.6?out.led:out.ink;
   return out;
 }
