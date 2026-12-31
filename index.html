@@ -95,9 +95,9 @@ button{font:inherit;color:inherit}
 .band{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--amber-dim)}
 .meter{display:flex;align-items:flex-end;gap:3px;height:16px}
 .meter i{display:block;width:5px;background:var(--meter-off);height:var(--h)}
-.meter i.lit{background:var(--amber);box-shadow:0 0 6px var(--glow-s)}
+.meter i.lit{background:var(--amber);box-shadow:0 0 0 .7px var(--pw-ol,transparent),0 0 6px var(--glow-s)}
 .freq-row{display:flex;align-items:baseline;gap:10px}
-.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--glow)}
+.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--glow);-webkit-text-stroke:1px var(--pw-ol,transparent);paint-order:stroke fill}
 .mhz{font-family:var(--font-mono);font-size:13px;color:var(--amber-dim);letter-spacing:.14em}
 .ps{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.26em;text-transform:uppercase;min-height:1.4em}
 .rt{font-family:var(--font-mono);font-size:12px;color:var(--amber-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
@@ -307,7 +307,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 39 -->
+  <!-- Juner build 40 -->
 </main>
 
 <script>
