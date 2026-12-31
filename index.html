@@ -64,15 +64,13 @@ button{font:inherit;color:inherit}
 .brand{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:.08em;line-height:1}
 .brand{min-width:0}
 .brand small{display:block;font-size:.5em;font-weight:600;letter-spacing:.05em;line-height:1.25;margin-top:.45em;color:var(--ink-dim)}
-.lamps{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
-.themebtn{appearance:none;-webkit-appearance:none;cursor:pointer;font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);
-  min-height:34px;padding:0 12px;border-radius:17px;background:linear-gradient(180deg,var(--key-hi),var(--key));border:1px solid var(--key-edge);
-  box-shadow:inset 0 1px 0 var(--hl),0 2px 0 var(--key-edge);display:inline-flex;align-items:center;gap:7px}
+.lamps{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.themebtn{appearance:none;-webkit-appearance:none;cursor:pointer;background:none;border:0;padding:0;margin:0;min-height:30px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);display:flex;align-items:center;gap:6px}
 .themebtn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px var(--sh)}
 .themebtn[aria-expanded="true"]{color:var(--ink)}
 .themebtn[aria-expanded="true"]::before{background:var(--led);box-shadow:0 0 6px var(--led)}
-.themebtn:active{transform:translateY(2px);box-shadow:inset 0 1px 0 var(--hl)}
-.themebtn:focus-visible{outline:2px solid var(--led);outline-offset:2px}
+.themebtn:focus-visible{outline:2px solid var(--led);outline-offset:3px;border-radius:4px}
 .unit.no-theme{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "screens" "controls"}
 .unit.no-theme .theme{display:none}
 .lamp{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-dim);display:flex;align-items:center;gap:6px}
@@ -308,7 +306,7 @@ var F0=87.5,F1=108.0,PX=76,PAD=24,TW=Math.round((F1-F0)*PX)+PAD*2,MAXST=12;
 var $=function(id){return document.getElementById(id)};
 var AC=window.AudioContext||window.webkitAudioContext;
 var ctx=null,staticG=null,hlsLoading=null;
-var on=false,squelch=true,vol=100,themeT=0,themeOpen=true,freq=100.3,cw=360,tween=null,msg='',msgUntil=0;
+var on=false,squelch=true,vol=100,themeT=0,themeOpen=true,paused=false,freq=100.3,cw=360,tween=null,msg='',msgUntil=0;
 var DEF=[88.3,90.7,92.3,93.1,93.9,97.1,97.9,100.3,103.5,104.3,105.1,105.9,106.7,107.5];
 var presets=DEF.slice();
 var cur={st:null,s:0};
@@ -324,7 +322,7 @@ var stations=[
   toStation({freq:88.3,call:'WBGO',ps:'WBGO',tag:'Jazz, Newark',url:'https://ais-sa8.cdnstream1.com/3629_128.mp3',alt:'https://ais-sa8.cdnstream1.com/3629_64.aac'}),
   toStation({freq:90.7,call:'WFUV',ps:'WFUV',tag:'Adult alternative, Bronx',url:'https://onair.wfuv.org/onair-hi',alt:'https://onair.wfuv.org/onair-aacplus'}),
   toStation({freq:93.9,call:'WNYC',ps:'WNYC 93.9',tag:'Public radio, New York',url:'https://fm939.wnyc.org/wnycfm',alt:'https://fm939.wnyc.org/wnycfm.aac'}),
-  toStation({freq:92.3,warm:1.2,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
+  toStation({freq:92.3,warm:99,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
   toStation({freq:97.1,call:'HOT97',ps:'HOT 97',tag:'Hip-hop, New York',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFM.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac'}),
   toStation({freq:100.3,call:'Z100',ps:'Z100',tag:'Hit music, New York',url:'https://stream.revma.ihrhls.com/zc1469'}),
   toStation({freq:103.5,call:'KTU',ps:'103.5 KTU',tag:'Dance and rhythmic, New York',url:'https://stream.revma.ihrhls.com/zc1473'}),
@@ -396,7 +394,7 @@ function start(st,url){
     loadHls(function(Hls){
       if(st.audio!==a)return;
       if(!Hls||!Hls.isSupported()){failed(st,'player library not loaded');return}
-      var h=new Hls({lowLatencyMode:false,liveSyncDurationCount:2,maxBufferLength:10,startFragPrefetch:true,testBandwidth:false,manifestLoadingTimeOut:7000,manifestLoadingMaxRetry:2,levelLoadingTimeOut:7000,fragLoadingTimeOut:12000});st.hls=h;
+      var h=new Hls({startLevel:0,lowLatencyMode:false,liveSyncDurationCount:2,maxBufferLength:10,startFragPrefetch:true,testBandwidth:false,manifestLoadingTimeOut:7000,manifestLoadingMaxRetry:2,levelLoadingTimeOut:7000,fragLoadingTimeOut:12000});st.hls=h;
       h.loadSource(url);h.attachMedia(a);
       h.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal)failed(st,'hls '+d.details)});
       var p=a.play();if(p&&p.catch)p.catch(function(e){failed(st,'play '+(e&&e.name||'blocked'))});
@@ -414,7 +412,7 @@ function connect(st){
   a.addEventListener('waiting',function(){setStatus(st,'buffering')});
   a.addEventListener('stalled',function(){setStatus(st,'buffering')});
   a.addEventListener('error',function(){failed(st,'media error '+(a.error?a.error.code:'?'))});
-  a.addEventListener('pause',function(){if(on&&st.audio===a&&st.s>0.35)setPower(false)});
+  a.addEventListener('pause',function(){if(a._q){a._q=false;return}if(on&&!paused&&st.audio===a&&st.s>0.35)pauseRadio()});
   st.audio=a;st.status='connecting';st.triedAlt=false;
   start(st,st.url);
   render();
@@ -431,7 +429,7 @@ function disconnect(st){
 /* ---------- tuning ---------- */
 var syncT=null;
 function syncConnections(){
-  if(!on)return;
+  if(!on||paused)return;
   stations.forEach(function(st){
     var d=Math.abs(freq-st.freq),rc=st.warm||0.6;
     if(d<rc&&!st.audio)connect(st);
@@ -449,7 +447,7 @@ function updateTuning(skipSync){
   });
   cur={st:best,s:bs};
   if(on){
-    if(!skipSync){clearTimeout(syncT);syncT=setTimeout(syncConnections,120)}
+    if(!skipSync&&!paused){clearTimeout(syncT);syncT=setTimeout(syncConnections,120)}
     var V=volLin();
     stations.forEach(function(st){
       if(st.audio)st.audio.volume=Math.max(0,Math.min(1,Math.pow(st.s,1.6)*V));
@@ -463,6 +461,7 @@ function updateTuning(skipSync){
 function setFreq(f){freq=Math.max(F0,Math.min(F1,f));updateTuning()}
 function cancelTween(){if(tween){cancelAnimationFrame(tween);tween=null}}
 function tuneTo(target,ms){
+  if(on&&paused)resumeRadio();
   cancelTween();
   var from=freq,t0=performance.now();
   ms=ms||Math.min(2200,260+130*Math.abs(target-from));
@@ -487,8 +486,22 @@ function seek(dir){
 function nudge(d){cancelTween();setFreq(Math.round((freq+d)*10)/10);save()}
 
 /* ---------- power ---------- */
+function pauseRadio(){
+  if(!on||paused)return;
+  paused=true;clearTimeout(syncT);
+  stations.forEach(function(st){var a=st.audio;if(a&&!a.paused){a._q=true;try{a.volume=0;a.pause()}catch(e){}}});
+  render();
+}
+function resumeRadio(){
+  if(!on||!paused)return;
+  paused=false;
+  stations.forEach(disconnect);      /* reconnect fresh so you hear the live broadcast, not old buffered audio */
+  if(AC&&ctx)ctx.resume();
+  syncConnections();updateTuning();
+  render();
+}
 function setPower(v){
-  on=v;
+  on=v;paused=false;
   if(on){
     if(AC){if(!ctx)initAudio();ctx.resume()}
     syncConnections();
@@ -598,20 +611,22 @@ function render(){
   elFreq.textContent=rf;
   elDial.setAttribute('aria-valuenow',rf);
   elDial.setAttribute('aria-valuetext',rf+' megahertz');
+  var live=on&&!paused,idle=paused?'Paused · press power to resume':'Press power to listen';
   var st=cur.st,s=cur.s,ps,rt;
-  if(st&&s>0.55){ps=st.ps;rt=on?statusText(st)+'  ·  '+st.tag:'Press power to listen'}
-  else if(st&&s>0.12){ps='TUNING';rt=on?'Weak signal':'Press power to listen'}
-  else{ps='· · · ·';rt=on?'No station':'Press power to listen'}
+  if(st&&s>0.55){ps=st.ps;rt=live?statusText(st)+'  ·  '+st.tag:idle}
+  else if(st&&s>0.12){ps='TUNING';rt=live?'Weak signal':idle}
+  else{ps='· · · ·';rt=live?'No station':idle}
   if(msg&&performance.now()<msgUntil)rt=msg;
   elPs.textContent=ps;elRt.textContent=rt;
-  elLcd.classList.toggle('standby',!on);
-  $('coin').classList.toggle('off',!on);
+  elLcd.classList.toggle('standby',!live);
+  $('coin').classList.toggle('off',!live);
+  $('power').setAttribute('aria-pressed',live?'true':'false');
   var lit=Math.round(s*10);
-  meterEls.forEach(function(b,i){b.classList.toggle('lit',on&&i<lit)});
-  var tl=!!(on&&s>0.85&&st&&st.status==='live');
+  meterEls.forEach(function(b,i){b.classList.toggle('lit',live&&i<lit)});
+  var tl=!!(live&&s>0.85&&st&&st.status==='live');
   $('lampTuned').classList.toggle('on',tl);
   $('lampTuned').textContent=tl?'On':'Off';
-  listEls.forEach(function(o){o.el.classList.toggle('tuned',!!(on&&st===o.st&&s>0.55))});
+  listEls.forEach(function(o){o.el.classList.toggle('tuned',!!(live&&st===o.st&&s>0.55))});
   var rr=Math.round(freq*10)/10;
   preEls.forEach(function(b,i){b.classList.toggle('on',presets[i]!=null&&Math.abs(presets[i]-rr)<0.05)});
   updateMedia();
@@ -627,6 +642,7 @@ function removeStation(st){
 /* ---------- events ---------- */
 var drag=null;
 elDial.addEventListener('pointerdown',function(e){
+  if(on&&paused)resumeRadio();
   cancelTween();
   drag={x:e.clientX,f:freq};
   try{elDial.setPointerCapture(e.pointerId)}catch(err){}
@@ -665,26 +681,26 @@ $('seekUp').addEventListener('click',function(){seek(1)});
 $('seekDown').addEventListener('click',function(){seek(-1)});
 $('stepUp').addEventListener('click',function(){nudge(0.1)});
 $('stepDown').addEventListener('click',function(){nudge(-0.1)});
-$('power').addEventListener('click',function(){setPower(!on)});
+$('power').addEventListener('click',function(){if(on&&paused)resumeRadio();else setPower(!on)});
 var lastMeta='';
 function updateMedia(){
   if(!('mediaSession' in navigator))return;
   try{
-    navigator.mediaSession.playbackState=on?'playing':'paused';
+    navigator.mediaSession.playbackState=!on?'none':(paused?'paused':'playing');
     var st=cur.st,tuned=st&&cur.s>0.55;
-    var title=tuned?st.ps:'Juner',artist=tuned?fmt(st.freq)+' MHz':fmt(freq)+' MHz';
+    var title=tuned?st.ps:'Juner',artist=tuned?st.tag+' · '+fmt(st.freq)+' MHz':fmt(freq)+' MHz';
     var key=title+'|'+artist;
     if(key!==lastMeta&&window.MediaMetadata){
       lastMeta=key;
-      navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:artist,album:'Juner'});
+      navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:artist,album:"Juner · Justin's Favorite Radio Stations"});
     }
   }catch(e){}
 }
 function setupMedia(){
   if(!('mediaSession' in navigator))return;
   var h={
-    play:function(){if(!on)setPower(true)},
-    pause:function(){if(on)setPower(false)},
+    play:function(){if(!on)setPower(true);else if(paused)resumeRadio()},
+    pause:function(){if(on)pauseRadio()},
     stop:function(){if(on)setPower(false)},
     nexttrack:function(){seek(1)},
     previoustrack:function(){seek(-1)}
