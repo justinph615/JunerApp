@@ -95,14 +95,14 @@ button{font:inherit;color:inherit}
 .band{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--amber-dim)}
 .meter{display:flex;align-items:flex-end;gap:3px;height:16px}
 .meter i{display:block;width:5px;background:var(--meter-off);height:var(--h)}
-.meter i.lit{background:var(--amber);box-shadow:0 0 0 .7px var(--pw-ol,transparent),0 0 6px var(--glow-s),0 0 2px var(--glow-t,transparent),0 0 4px var(--glow-t,transparent)}
+.meter i.lit{background:var(--amber);box-shadow:0 0 0 .7px var(--pw-ol,transparent),0 0 6px var(--glow-s),0 0 1.5px var(--glow-t,transparent),0 0 3px var(--glow-t,transparent)}
 .freq-row{display:flex;align-items:baseline;gap:10px}
-.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--glow),0 0 2px var(--glow-t,transparent),0 0 3px var(--glow-t,transparent),0 0 5px var(--glow-t,transparent);-webkit-text-stroke:1px var(--pw-ol,transparent);paint-order:stroke fill}
+.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--glow),0 0 1.5px var(--glow-t,transparent),0 0 3px var(--glow-t,transparent);-webkit-text-stroke:1px var(--pw-ol,transparent);paint-order:stroke fill}
 .mhz{font-family:var(--font-mono);font-size:13px;color:var(--amber-dim);letter-spacing:.14em}
 .ps{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.26em;text-transform:uppercase;min-height:1.4em}
 .rt{font-family:var(--font-mono);font-size:12px;color:var(--amber-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
 .freq.probe{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap}
-.lcd:not(.standby) .ps,.lcd:not(.standby) .mhz,.lcd:not(.standby) .rt,.lcd:not(.standby) .band{text-shadow:0 0 2px var(--glow-t,transparent),0 0 3px var(--glow-t,transparent),0 0 5px var(--glow-t,transparent)}
+.lcd:not(.standby) .ps,.lcd:not(.standby) .mhz,.lcd:not(.standby) .rt,.lcd:not(.standby) .band{text-shadow:0 0 1.5px var(--glow-t,transparent),0 0 3px var(--glow-t,transparent)}
 .lcd.standby .freq{opacity:var(--sb-f,.45);text-shadow:none}
 .lcd.standby .ps{opacity:var(--sb-p,.55)}
 
@@ -307,7 +307,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 42 -->
+  <!-- Juner build 43 -->
 </main>
 
 <script>
@@ -911,7 +911,8 @@ function themeColors(t){
   INK.forEach(function(d){
     var c=mix(px(d[1]),px(d[2]),d[5]==='glass'?a:t),bg=out[d[5]];
     if(d[0]==='amber'||d[0]==='amber-dim'){   /* amber slides through darker shades as the display lightens */
-      var ramp=d[0]==='amber'?AMB:AMBD,r=0.6*a+0.4*smooth(0.7,1,t);c=stop(ramp,r);
+      var ramp=d[0]==='amber'?AMB:AMBD,r=0.2*smooth(0.66,0.69,t)+0.8*smooth(0.68,1,t);c=stop(ramp,r);   /* steady light-to-dark ramp, no contrast fallback */
+      out[d[0]]=c;return;
     }
     if(ratio(c,bg)<d[6]){
       var hi=px(d[3]),lo=px(d[4]);
@@ -923,7 +924,7 @@ function themeColors(t){
   var gc=[255,120,20];
   out['glow']=mix(out['glow'],[gc[0],gc[1],gc[2],0,1],a);      /* wide glow fades out on light glass ... */
   out['glow-s']=mix(out['glow-s'],[gc[0],gc[1],gc[2],0,1],a);
-  out['glow-t']=[gc[0],gc[1],gc[2],0.95*a,1];                   /* ... and a tight orange glow hugging the digits and bars takes over */
+  out['glow-t']=[gc[0],gc[1],gc[2],0.55*a,1];                   /* ... and a tight orange glow hugging the digits and bars takes over */
   out['glow-l']=[gc[0],gc[1],gc[2],0.55*a,1];
   out['pw-ol']=[78,78,78,0.6*smooth(0.12,0.45,lum(out.key)),1];   /* dark gray edge on the power symbol for light themes */
   var lk=smooth(0.12,0.45,lum(out.key));   /* light-plate factor: wide LED glows give way to a tight orange outline glow */
