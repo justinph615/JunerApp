@@ -297,7 +297,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 23 -->
+  <!-- Juner build 25 -->
 </main>
 
 <script>
@@ -366,7 +366,7 @@ function initAudio(){
   staticG=ctx.createGain();staticG.gain.value=0;
   ns.connect(hp);hp.connect(lp);lp.connect(staticG);staticG.connect(ctx.destination);ns.start();
 }
-function volLin(){return Math.pow(vol/100,2)}
+function volLin(){return paused?0.003:Math.pow(vol/100,2)}
 
 function loadHls(cb){
   if(window.Hls){cb(window.Hls);return}
@@ -400,6 +400,8 @@ function failed(st,why){
   if(st.alt&&!st.triedAlt){st.triedAlt=true;st.status='connecting';start(st,st.alt);render();return}
   st.err=why||'';setStatus(st,'error');
 }
+/* Pause = near-silent but still streaming. A true pause makes phones drop the media notification (it vanishes and has to be rebuilt on play). */
+var SOFTPAUSE=true;
 var DEBUG=/[?&]debug\b/.test(location.search);
 var SAFARI=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 function start(st,url,forceJs){
@@ -438,6 +440,7 @@ function connect(st){
   a.addEventListener('stalled',function(){setStatus(st,'buffering')});
   a.addEventListener('error',function(){failed(st,'media error '+(a.error?a.error.code:'?'))});
   a.addEventListener('play',function(){
+    if(a._own){a._own=false;return}
     if(st.audio!==a)return;
     if(on&&paused){resumeRadio();return}
     if(a._pausedAt&&performance.now()-a._pausedAt>2500&&st.s>0.1){a._pausedAt=0;refreshStream(st)}   /* resumed by the phone: jump to live */
@@ -445,6 +448,7 @@ function connect(st){
   a.addEventListener('pause',function(){
     a._pausedAt=performance.now();
     if(a._q){a._q=false;return}
+    if(SOFTPAUSE&&on&&paused&&st.audio===a&&st.s>0.35){resumeRadio();return}   /* second press of the notification button */
     if(!(on&&!paused&&st.audio===a&&st.s>0.35))return;
     /* the stream itself dropped: reconnect it, never treat that as a pause */
     var again=function(){setTimeout(function(){if(st.audio===a&&on&&!paused&&reconnectOk(st))refreshStream(st)},1200)};
@@ -538,6 +542,12 @@ function nudge(d){cancelTween();setFreq(Math.round((freq+d)*10)/10);save()}
 function pauseRadio(){
   if(!on||paused)return;
   paused=true;clearTimeout(syncT);
+  if(SOFTPAUSE){   /* Samsung Internet drops the notification when audio really pauses, so mute and keep the stream running */
+    updateTuning(true);
+    stations.forEach(function(st){var a=st.audio;if(!a)return;
+      if(a.paused&&!a.ended){a._own=true;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}});
+    render();return;
+  }
   stations.forEach(function(st){var a=st.audio;if(a&&!a.paused){a._q=true;try{a.volume=0;a.pause()}catch(e){}}});
   render();
 }
@@ -557,6 +567,12 @@ function refreshStream(st){
 function resumeRadio(){
   if(!on||!paused)return;
   paused=false;
+  if(SOFTPAUSE){
+    stations.forEach(function(st){var a=st.audio;if(!a||!a.paused)return;
+      if(st===cur.st&&cur.s>0.35)refreshStream(st);else{a._own=true;var pr=a.play();if(pr&&pr.catch)pr.catch(function(){})}});
+    if(AC&&ctx)ctx.resume();
+    updateTuning();syncConnections();render();return;
+  }
   /* Restart the audible stream inside the SAME audio element, so the phone keeps the notification and the live broadcast
      (not old buffered audio) plays. Silent neighbours are simply reconnected later. */
   var keep=cur.st;
@@ -769,7 +785,7 @@ function setupMedia(){
   if(!('mediaSession' in navigator))return;
   var h={
     play:function(){if(!on)setPower(true);else if(paused)resumeRadio()},
-    pause:function(){if(on)pauseRadio()},
+    pause:function(){if(!on)return;if(SOFTPAUSE&&paused)resumeRadio();else pauseRadio()},
     stop:function(){if(on)setPower(false)},
     nexttrack:function(){seek(1)},
     previoustrack:function(){seek(-1)}
