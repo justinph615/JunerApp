@@ -294,7 +294,7 @@ button{font:inherit;color:inherit}
 
   </section>
 
-  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
+  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 17</span></p>
 </main>
 
 <script>
@@ -322,7 +322,7 @@ var stations=[
   toStation({freq:88.3,call:'WBGO',ps:'WBGO',tag:'Jazz, Newark',url:'https://ais-sa8.cdnstream1.com/3629_128.mp3',alt:'https://ais-sa8.cdnstream1.com/3629_64.aac'}),
   toStation({freq:90.7,call:'WFUV',ps:'WFUV',tag:'Adult alternative, Bronx',url:'https://onair.wfuv.org/onair-hi',alt:'https://onair.wfuv.org/onair-aacplus'}),
   toStation({freq:93.9,call:'WNYC',ps:'WNYC 93.9',tag:'Public radio, New York',url:'https://fm939.wnyc.org/wnycfm',alt:'https://fm939.wnyc.org/wnycfm.aac'}),
-  toStation({freq:92.3,warm:99,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
+  toStation({freq:92.3,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
   toStation({freq:97.1,call:'HOT97',ps:'HOT 97',tag:'Hip-hop, New York',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFM.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac'}),
   toStation({freq:100.3,call:'Z100',ps:'Z100',tag:'Hit music, New York',url:'https://stream.revma.ihrhls.com/zc1469'}),
   toStation({freq:103.5,call:'KTU',ps:'103.5 KTU',tag:'Dance and rhythmic, New York',url:'https://stream.revma.ihrhls.com/zc1473'}),
@@ -394,7 +394,7 @@ function start(st,url){
     loadHls(function(Hls){
       if(st.audio!==a)return;
       if(!Hls||!Hls.isSupported()){failed(st,'player library not loaded');return}
-      var h=new Hls({startLevel:0,lowLatencyMode:false,liveSyncDurationCount:2,maxBufferLength:10,startFragPrefetch:true,testBandwidth:false,manifestLoadingTimeOut:7000,manifestLoadingMaxRetry:2,levelLoadingTimeOut:7000,fragLoadingTimeOut:12000});st.hls=h;
+      var h=new Hls();st.hls=h;
       h.loadSource(url);h.attachMedia(a);
       h.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal)failed(st,'hls '+d.details)});
       var p=a.play();if(p&&p.catch)p.catch(function(e){failed(st,'play '+(e&&e.name||'blocked'))});
@@ -412,7 +412,16 @@ function connect(st){
   a.addEventListener('waiting',function(){setStatus(st,'buffering')});
   a.addEventListener('stalled',function(){setStatus(st,'buffering')});
   a.addEventListener('error',function(){failed(st,'media error '+(a.error?a.error.code:'?'))});
-  a.addEventListener('pause',function(){if(a._q){a._q=false;return}if(on&&!paused&&st.audio===a&&st.s>0.35)pauseRadio()});
+  a.addEventListener('pause',function(){
+    if(a._q){a._q=false;return}
+    if(!(on&&!paused&&st.audio===a&&st.s>0.35))return;
+    if(document.visibilityState==='visible'&&performance.now()-(st._auto||0)>4000){
+      st._auto=performance.now();
+      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(st.audio===a)pauseRadio()});
+      return;
+    }
+    pauseRadio();
+  });
   st.audio=a;st.status='connecting';st.triedAlt=false;
   start(st,st.url);
   render();
