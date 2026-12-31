@@ -294,7 +294,7 @@ button{font:inherit;color:inherit}
 
   </section>
 
-  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 17</span></p>
+  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 18</span></p>
 </main>
 
 <script>
@@ -412,6 +412,7 @@ function connect(st){
   a.addEventListener('waiting',function(){setStatus(st,'buffering')});
   a.addEventListener('stalled',function(){setStatus(st,'buffering')});
   a.addEventListener('error',function(){failed(st,'media error '+(a.error?a.error.code:'?'))});
+  a.addEventListener('play',function(){if(on&&paused&&st.audio===a)resumeRadio()});
   a.addEventListener('pause',function(){
     if(a._q){a._q=false;return}
     if(!(on&&!paused&&st.audio===a&&st.s>0.35))return;
@@ -501,10 +502,23 @@ function pauseRadio(){
   stations.forEach(function(st){var a=st.audio;if(a&&!a.paused){a._q=true;try{a.volume=0;a.pause()}catch(e){}}});
   render();
 }
+function refreshStream(st){
+  var a=st.audio;if(!a)return;
+  if(st.hls){try{st.hls.destroy()}catch(e){}st.hls=null}
+  try{a.removeAttribute('src');a.load()}catch(e){}
+  st.status='connecting';st.triedAlt=false;st.err='';
+  start(st,st.url);
+}
 function resumeRadio(){
   if(!on||!paused)return;
   paused=false;
-  stations.forEach(disconnect);      /* reconnect fresh so you hear the live broadcast, not old buffered audio */
+  /* Restart the audible stream inside the SAME audio element, so the phone keeps the notification and the live broadcast
+     (not old buffered audio) plays. Silent neighbours are simply reconnected later. */
+  var keep=cur.st;
+  stations.forEach(function(st){
+    if(!st.audio)return;
+    if(st===keep&&cur.s>0.35)refreshStream(st);else disconnect(st);
+  });
   if(AC&&ctx)ctx.resume();
   syncConnections();updateTuning();
   render();
