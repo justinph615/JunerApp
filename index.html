@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 52 -->
+  <!-- Juner build 53 -->
 </main>
 
 <script>
@@ -628,20 +628,20 @@ function resumeRadio(){
   render();
 }
 var cc=null;
-function clickSnd(){   /* soft mechanical click for the keys while the radio is off */
-  if(!AC||on)return;
+function clickSnd(){   /* soft mechanical click */
+  if(!AC)return;
   try{
     if(!cc)cc=new AC();
     if(cc.state==='suspended')cc.resume();
-    var n=Math.floor(cc.sampleRate*0.022),buf=cc.createBuffer(1,n,cc.sampleRate),d=buf.getChannelData(0);
-    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,3);
+    var n=Math.floor(cc.sampleRate*0.016),buf=cc.createBuffer(1,n,cc.sampleRate),d=buf.getChannelData(0);
+    for(var i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,4);
     var src=cc.createBufferSource();src.buffer=buf;
-    var f=cc.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;f.Q.value=0.9;
-    var g=cc.createGain();g.gain.value=0.55;
+    var f=cc.createBiquadFilter();f.type='bandpass';f.frequency.value=1500;f.Q.value=0.7;
+    var g=cc.createGain();g.gain.value=0.22;
     src.connect(f);f.connect(g);g.connect(cc.destination);src.start();
   }catch(err){}
 }
-document.addEventListener('click',function(e){var t=e.target&&e.target.closest&&e.target.closest('.key,.pre');if(t)clickSnd()},true);
+document.addEventListener('click',function(e){var el=e.target&&e.target.closest&&e.target.closest('.key,.pre');if(!el)return;if(el.classList.contains('key')||!on)clickSnd()},true);   /* keys always; presets only while the radio is off */
 function setPower(v){
   on=v;paused=false;offLit=-1;
   if(on){
