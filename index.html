@@ -63,8 +63,8 @@ button{font:inherit;color:inherit}
 .coin.off img{filter:brightness(.34) saturate(.45)}
 .brand{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:.08em;line-height:1}
 .brand{min-width:0}
-.logo{-webkit-text-stroke:1.5px var(--amber-dim);paint-order:stroke fill;transition:text-shadow .4s ease,-webkit-text-stroke-color .4s ease}
-.brand.on .logo{-webkit-text-stroke-color:var(--led);text-shadow:0 0 8px var(--led-glow),0 0 18px var(--led-glow)}
+.logo{color:var(--logo,#d2b4ff);-webkit-text-stroke:1.5px var(--logo-edge,#8f5cff);paint-order:stroke fill;transition:text-shadow .4s ease,-webkit-text-stroke-color .4s ease}
+.brand.on .logo{-webkit-text-stroke-color:var(--logo,#d2b4ff);text-shadow:0 0 8px var(--logo-glow),0 0 18px var(--logo-glow)}
 .brand small{display:block;font-size:.5em;font-weight:600;letter-spacing:.05em;line-height:1.25;margin-top:.45em;color:var(--ink-dim)}
 .lamps{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .themebtn{appearance:none;-webkit-appearance:none;cursor:pointer;background:none;border:0;padding:0;margin:0;min-height:30px;
@@ -296,7 +296,7 @@ button{font:inherit;color:inherit}
 
   </section>
 
-  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 22</span></p>
+  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 23</span></p>
 </main>
 
 <script>
@@ -837,6 +837,12 @@ function themeColors(t){
   var lightU=worst(iL,ui)>=worst(iD,ui);
   out['ink']=lightU?iL:iD;
   out['ink-dim']=dimFor(lightU,ui);
+  /* purple title: bright lavender on dark surfaces, deep violet on light ones */
+  var lc=px('#d2b4ff'),dc=px('#431a9a'),pl=[out.plate,out.page];
+  var brightLogo=worst(lc,pl)*1.5>=worst(dc,pl);
+  out['logo']=brightLogo?lc:dc;
+  out['logo-edge']=brightLogo?px('#8f5cff'):px('#9b6dff');
+  out['logo-glow']=brightLogo?[150,90,255,0.65,1]:[110,60,220,0.4,1];
   /* text sitting directly on the page (station list, notes) stays light for longer */
   var lightP=worst(iL,pgOnly)*1.6>=worst(iD,pgOnly);
   out['ink-p']=lightP?iL:iD;
