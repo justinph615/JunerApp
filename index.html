@@ -102,6 +102,7 @@ button{font:inherit;color:inherit}
 .ps{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.26em;text-transform:uppercase;min-height:1.4em}
 .rt{font-family:var(--font-mono);font-size:12px;color:var(--amber-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
 .freq.probe{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap}
+.lcd:not(.standby) .ps,.lcd:not(.standby) .mhz,.lcd:not(.standby) .rt,.lcd:not(.standby) .band{text-shadow:0 0 9px var(--glow-l,transparent)}
 .lcd.standby .freq{opacity:var(--sb-f,.45);text-shadow:none}
 .lcd.standby .ps{opacity:var(--sb-p,.55)}
 
@@ -302,7 +303,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 33 -->
+  <!-- Juner build 34 -->
 </main>
 
 <script>
@@ -914,6 +915,11 @@ function themeColors(t){
     }
     out[d[0]]=c;
   });
+  /* orange glow around the display text on light glass (only drawn while the radio is on) */
+  var gc=[255,120,20];
+  out['glow']=mix(out['glow'],[gc[0],gc[1],gc[2],0.6,1],a);
+  out['glow-s']=mix(out['glow-s'],[gc[0],gc[1],gc[2],0.7,1],a);
+  out['glow-l']=[gc[0],gc[1],gc[2],0.55*a,1];
   out['led-t']=ratio(out.led,out.page)>=3.6?out.led:out.ink;
   return out;
 }
