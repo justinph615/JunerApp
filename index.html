@@ -9,6 +9,14 @@
 <meta name="supported-color-schemes" content="dark light">
 <meta name="darkreader-lock">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+<link rel="preconnect" href="https://live.amperwave.net" crossorigin>
+<link rel="preconnect" href="https://stream.revma.ihrhls.com" crossorigin>
+<link rel="preconnect" href="https://playerservices.streamtheworld.com" crossorigin>
+<link rel="dns-prefetch" href="https://liveaudio.lamusica.com">
+<link rel="dns-prefetch" href="https://onair.wfuv.org">
+<link rel="dns-prefetch" href="https://fm939.wnyc.org">
+<link rel="dns-prefetch" href="https://ais-sa8.cdnstream1.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap">
 <style>
@@ -297,7 +305,7 @@ var custom=[];
 
 function toStation(c,isCustom){
   return {freq:c.freq,call:c.call||String(c.ps).slice(0,4).toUpperCase(),ps:String(c.ps).slice(0,12),tag:c.tag||'Added station',url:c.url,alt:c.alt||null,triedAlt:false,
-          custom:!!isCustom,audio:null,hls:null,status:'idle',s:0,d:9};
+          warm:c.warm||0,custom:!!isCustom,audio:null,hls:null,status:'idle',s:0,d:9};
 }
 var stations=[
   toStation({freq:93.1,call:'AMOR',ps:'AMOR 93.1',tag:'Spanish soft hits, New York',url:'https://liveaudio.lamusica.com/NY_WPAT_icy'}),
@@ -305,7 +313,7 @@ var stations=[
   toStation({freq:88.3,call:'WBGO',ps:'WBGO',tag:'Jazz, Newark',url:'https://ais-sa8.cdnstream1.com/3629_128.mp3',alt:'https://ais-sa8.cdnstream1.com/3629_64.aac'}),
   toStation({freq:90.7,call:'WFUV',ps:'WFUV',tag:'Adult alternative, Bronx',url:'https://onair.wfuv.org/onair-hi',alt:'https://onair.wfuv.org/onair-aacplus'}),
   toStation({freq:93.9,call:'WNYC',ps:'WNYC 93.9',tag:'Public radio, New York',url:'https://fm939.wnyc.org/wnycfm',alt:'https://fm939.wnyc.org/wnycfm.aac'}),
-  toStation({freq:92.3,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
+  toStation({freq:92.3,warm:1.2,call:'WINS',ps:'1010 WINS',tag:'All news, New York',url:'https://live.amperwave.net/manifest/audacy-winsamaac-hlsc.m3u8',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WINSAM.mp3'}),
   toStation({freq:97.1,call:'HOT97',ps:'HOT 97',tag:'Hip-hop, New York',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFM.mp3',alt:'https://playerservices.streamtheworld.com/api/livestream-redirect/WQHTFMAAC.aac'}),
   toStation({freq:100.3,call:'Z100',ps:'Z100',tag:'Hit music, New York',url:'https://stream.revma.ihrhls.com/zc1469'}),
   toStation({freq:103.5,call:'KTU',ps:'103.5 KTU',tag:'Dance and rhythmic, New York',url:'https://stream.revma.ihrhls.com/zc1473'}),
@@ -360,6 +368,8 @@ function loadHls(cb){
   }
   hlsLoading.then(cb);
 }
+(function(){var go=function(){var a=document.createElement('audio');if(!a.canPlayType('application/vnd.apple.mpegurl'))loadHls(function(){})};
+  if(window.requestIdleCallback)requestIdleCallback(go,{timeout:2500});else setTimeout(go,1500)})();
 function setStatus(st,v){if(st.audio){st.status=v;render()}}
 function failed(st,why){
   if(!st.audio)return;
@@ -374,7 +384,7 @@ function start(st,url){
     loadHls(function(Hls){
       if(st.audio!==a)return;
       if(!Hls||!Hls.isSupported()){failed(st,'player library not loaded');return}
-      var h=new Hls();st.hls=h;
+      var h=new Hls({lowLatencyMode:false,liveSyncDurationCount:2,maxBufferLength:10,startFragPrefetch:true,testBandwidth:false,manifestLoadingTimeOut:7000,manifestLoadingMaxRetry:2,levelLoadingTimeOut:7000,fragLoadingTimeOut:12000});st.hls=h;
       h.loadSource(url);h.attachMedia(a);
       h.on(Hls.Events.ERROR,function(ev,d){if(d&&d.fatal)failed(st,'hls '+d.details)});
       var p=a.play();if(p&&p.catch)p.catch(function(e){failed(st,'play '+(e&&e.name||'blocked'))});
@@ -411,10 +421,10 @@ var syncT=null;
 function syncConnections(){
   if(!on)return;
   stations.forEach(function(st){
-    var d=Math.abs(freq-st.freq);
-    if(d<0.6&&!st.audio)connect(st);
-    else if(d>1.0&&st.audio)disconnect(st);
-    else if(st.audio&&st.audio.paused&&st.status!=='error'&&d<0.6){var pr=st.audio.play();if(pr&&pr.catch)pr.catch(function(){})}
+    var d=Math.abs(freq-st.freq),rc=st.warm||0.6;
+    if(d<rc&&!st.audio)connect(st);
+    else if(d>rc+0.4&&st.audio)disconnect(st);
+    else if(st.audio&&st.audio.paused&&st.status!=='error'&&d<rc){var pr=st.audio.play();if(pr&&pr.catch)pr.catch(function(){})}
   });
   updateTuning(true);
 }
@@ -427,7 +437,7 @@ function updateTuning(skipSync){
   });
   cur={st:best,s:bs};
   if(on){
-    if(!skipSync){clearTimeout(syncT);syncT=setTimeout(syncConnections,200)}
+    if(!skipSync){clearTimeout(syncT);syncT=setTimeout(syncConnections,120)}
     var V=volLin();
     stations.forEach(function(st){
       if(st.audio)st.audio.volume=Math.max(0,Math.min(1,Math.pow(st.s,1.6)*V));
@@ -444,6 +454,7 @@ function tuneTo(target,ms){
   cancelTween();
   var from=freq,t0=performance.now();
   ms=ms||Math.min(2200,260+130*Math.abs(target-from));
+  if(on){stations.forEach(function(st){if(!st.audio&&Math.abs(st.freq-target)<0.15)connect(st)})}
   function step(now){
     var p=Math.min(1,(now-t0)/ms),e=p<0.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
     setFreq(from+(target-from)*e);
