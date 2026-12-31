@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 53 -->
+  <!-- Juner build 54 -->
 </main>
 
 <script>
@@ -832,6 +832,26 @@ $('stepUp').addEventListener('click',function(){nudge(0.1)});
 $('stepDown').addEventListener('click',function(){nudge(-0.1)});
 $('power').addEventListener('click',function(){if(on&&paused)resumeRadio();else setPower(!on)});
 var lastMeta='';
+var artSrc=null;
+function makeArt(){   /* radio-dial picture for lock screens, car displays and watches */
+  if(artSrc!==null)return artSrc;
+  artSrc='';
+  try{
+    var c=document.createElement('canvas');c.width=c.height=512;var g=c.getContext('2d');
+    var bg=g.createLinearGradient(0,0,0,512);bg.addColorStop(0,'#2a3235');bg.addColorStop(1,'#12171a');
+    g.fillStyle=bg;g.fillRect(0,0,512,512);
+    g.strokeStyle='#ffb23e';g.lineCap='round';g.lineWidth=14;g.shadowColor='rgba(255,178,62,.7)';g.shadowBlur=26;
+    g.beginPath();g.arc(256,300,170,Math.PI*1.12,Math.PI*1.88);g.stroke();
+    g.lineWidth=8;
+    for(var i=0;i<=16;i++){var a=Math.PI*(1.12+0.76*i/16),r1=i%4?150:134,r2=170+(i%4?0:8);
+      g.beginPath();g.moveTo(256+Math.cos(a)*r1,300+Math.sin(a)*r1);g.lineTo(256+Math.cos(a)*(r2-14),300+Math.sin(a)*(r2-14));g.stroke()}
+    g.shadowBlur=0;g.strokeStyle='#ff4a2b';g.lineWidth=10;g.beginPath();g.moveTo(256,300);g.lineTo(256+Math.cos(Math.PI*1.42)*190,300+Math.sin(Math.PI*1.42)*190);g.stroke();
+    g.fillStyle='#ff4a2b';g.beginPath();g.arc(256,300,16,0,7);g.fill();
+    g.fillStyle='#ffd27a';g.font='700 120px sans-serif';g.textAlign='center';g.fillText('Juner',256,450);
+    artSrc=c.toDataURL('image/png');
+  }catch(e){artSrc=''}
+  return artSrc;
+}
 function updateMedia(){
   if(!('mediaSession' in navigator))return;
   try{
@@ -841,7 +861,9 @@ function updateMedia(){
     var key=title+'|'+artist;
     if(key!==lastMeta&&window.MediaMetadata){
       lastMeta=key;
-      navigator.mediaSession.metadata=new MediaMetadata({title:title,artist:artist,album:"Juner · Justin's Favorite Radio Stations"});
+      var md={title:title,artist:artist,album:"Juner · Justin's Favorite Radio Stations"},art=makeArt();
+      if(art)md.artwork=[{src:art,sizes:'512x512',type:'image/png'}];
+      navigator.mediaSession.metadata=new MediaMetadata(md);
     }
   }catch(e){}
 }
