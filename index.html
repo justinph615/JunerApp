@@ -202,9 +202,9 @@ button{font:inherit;color:inherit}
 .note{font-size:12px;color:var(--ink-dim);max-width:60ch;margin:0}
 @media (max-width:360px){.brand{font-size:24px}}
 @media (max-width:420px){.keys{gap:6px}.presets{gap:5px}.pre span{letter-spacing:-.04em}}
-@media (orientation:landscape) and (max-height:600px){
+@media (orientation:landscape) and (max-height:600px),(orientation:landscape) and (min-aspect-ratio:6/5) and (min-width:760px){
   body{padding-block:10px 24px}
-  .shell{max-width:none;gap:18px}
+  .shell{max-width:1240px;gap:18px}
   .unit{
     padding:12px;gap:8px 14px;
     grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 44px;
@@ -314,7 +314,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 45 -->
+  <!-- Juner build 46 -->
 </main>
 
 <script>
