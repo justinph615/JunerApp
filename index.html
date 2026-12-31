@@ -29,7 +29,7 @@
   --hl:rgba(255,255,255,.09); --sh:rgba(0,0,0,.55);
   --glass:#0d0f0c; --glass-hi:#1d1810; --dial-top:#14110b; --meter-off:#2b2216; --lcd-edge:#000; --lcd-in:rgba(0,0,0,1);
   --amber:#ffb23e; --amber-dim:#9a6f2a; --scale:#ecdcba; --scale-dim:#8f8164; --needle:#ff4a2b;
-  --glow:rgba(255,178,62,.5); --glow-s:rgba(255,178,62,.6); --dial-glow:rgba(255,178,62,.24);
+  --ol:rgba(0,0,0,0); --ol-ts:-1px 0 var(--ol),1px 0 var(--ol),0 -1px var(--ol),0 1px var(--ol),-1px -1px var(--ol),1px 1px var(--ol),-1px 1px var(--ol),1px -1px var(--ol); --glow:rgba(255,178,62,.5); --glow-s:rgba(255,178,62,.6); --dial-glow:rgba(255,178,62,.24);
   --led:#ffb23e; --led-glow:rgba(255,178,62,.55);
   --font-display:'Big Shoulders Display','Arial Narrow',Impact,sans-serif;
   --font-ui:'Instrument Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
@@ -93,14 +93,15 @@ button{font:inherit;color:inherit}
 .band{font-family:var(--font-mono);font-size:11px;letter-spacing:.22em;color:var(--amber-dim)}
 .meter{display:flex;align-items:flex-end;gap:3px;height:16px}
 .meter i{display:block;width:5px;background:var(--meter-off);height:var(--h)}
-.meter i.lit{background:var(--amber);box-shadow:0 0 6px var(--glow-s)}
+.meter i.lit{background:var(--amber);box-shadow:0 0 0 1px var(--ol),0 0 6px var(--glow-s)}
+.lcd .band,.lcd .mhz,.lcd .ps,.lcd .rt{text-shadow:var(--ol-ts)}
 .freq-row{display:flex;align-items:baseline;gap:10px}
-.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:0 0 22px var(--glow)}
+.freq{font-family:var(--font-display);font-weight:800;font-size:clamp(44px,calc((100vw - 186px) / 2.8),100px);line-height:.95;font-variant-numeric:tabular-nums;text-shadow:var(--ol-ts),0 0 22px var(--glow)}
 .mhz{font-family:var(--font-mono);font-size:13px;color:var(--amber-dim);letter-spacing:.14em}
 .ps{font-family:var(--font-mono);font-weight:500;font-size:15px;letter-spacing:.26em;text-transform:uppercase;min-height:1.4em}
 .rt{font-family:var(--font-mono);font-size:12px;color:var(--amber-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:1.4em}
 .freq.probe{position:absolute;left:-9999px;top:0;visibility:hidden;pointer-events:none;white-space:nowrap}
-.lcd.standby .freq{opacity:var(--sb-f,.45);text-shadow:none}
+.lcd.standby .freq{opacity:var(--sb-f,.45);text-shadow:var(--ol-ts)}
 .lcd.standby .ps{opacity:var(--sb-p,.55)}
 
 /* dial tape */
@@ -113,14 +114,14 @@ button{font:inherit;color:inherit}
 .dial:focus-visible{outline:2px solid var(--led);outline-offset:3px}
 .mask{position:absolute;inset:0;-webkit-mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent);mask-image:linear-gradient(90deg,transparent,#000 16%,#000 84%,transparent)}
 .tape{position:absolute;left:0;top:0;height:100%;will-change:transform}
-.tape svg{display:block}
+.tape svg{display:block;filter:drop-shadow(0 0 .6px var(--ol)) drop-shadow(0 0 .6px var(--ol))}
 .needle{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--needle);box-shadow:0 0 10px var(--needle);pointer-events:none}
 .glare{position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 42%);pointer-events:none}
 .tk{stroke:var(--scale);stroke-width:1}
 .tk.mn{stroke:var(--scale-dim)}
-.lb{fill:var(--scale);font-family:var(--font-display);font-weight:600;font-size:19px;text-anchor:middle}
-.sd{fill:var(--amber)}
-.sc{fill:var(--scale-dim);font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-anchor:middle}
+.lb{fill:var(--scale);stroke:var(--ol);stroke-width:2.4px;stroke-linejoin:round;paint-order:stroke;font-family:var(--font-display);font-weight:600;font-size:19px;text-anchor:middle}
+.sd{fill:var(--amber);stroke:var(--ol);stroke-width:1.6px;paint-order:stroke}
+.sc{fill:var(--scale-dim);stroke:var(--ol);stroke-width:2px;stroke-linejoin:round;paint-order:stroke;font-family:var(--font-mono);font-size:9px;letter-spacing:.1em;text-anchor:middle}
 
 /* keys */
 .keys{display:grid;grid-template-columns:1fr 1fr 1.3fr 1fr 1fr;gap:10px;align-items:center}
@@ -300,7 +301,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 30 -->
+  <!-- Juner build 31 -->
 </main>
 
 <script>
@@ -841,9 +842,9 @@ var GLASS={
   'meter-off':['#2b2216','#3a3a3a','#686868','#989898','#bdb8aa'],
   'lcd-edge':['#000000','#0e0e0e','#2e2e2e','#7a7a7a','#9a968a'],
   'lcd-in':['rgba(0,0,0,1)','rgba(0,0,0,.9)','rgba(0,0,0,.65)','rgba(50,50,50,.4)','rgba(70,65,50,.3)'],
-  'dial-glow':['rgba(255,178,62,.24)','rgba(255,178,62,.2)','rgba(255,178,62,.12)','rgba(255,255,255,.2)','rgba(255,255,255,.35)'],
-  'glow':['rgba(255,178,62,.5)','rgba(255,178,62,.4)','rgba(255,178,62,.2)','rgba(133,75,0,0)','rgba(133,75,0,0)'],
-  'glow-s':['rgba(255,178,62,.6)','rgba(255,178,62,.5)','rgba(255,178,62,.25)','rgba(133,75,0,0)','rgba(133,75,0,0)']
+  'dial-glow':['rgba(255,178,62,.24)','rgba(255,178,62,.24)','rgba(255,178,62,.24)','rgba(255,178,62,.24)','rgba(255,178,62,.24)'],
+  'glow':['rgba(255,178,62,.5)','rgba(255,178,62,.5)','rgba(255,178,62,.5)','rgba(255,178,62,.5)','rgba(255,178,62,.5)'],
+  'glow-s':['rgba(255,178,62,.6)','rgba(255,178,62,.6)','rgba(255,178,62,.6)','rgba(255,178,62,.6)','rgba(255,178,62,.6)']
 };
 /* name, dark value, light value, bright fallback, dark fallback, what it sits on, minimum contrast */
 var INK=[
@@ -900,12 +901,14 @@ function themeColors(t){
   out['ink-dim-p']=dimFor(lightP,pgOnly);
   INK.forEach(function(d){
     var c=mix(px(d[1]),px(d[2]),d[5]==='glass'?a:t),bg=out[d[5]];
+    if(d[5]==='glass'){out[d[0]]=px(d[1]);return}   /* display colors stay as in the dark theme */
     if(ratio(c,bg)<d[6]){
       var hi=px(d[3]),lo=px(d[4]);
       c=ratio(hi,bg)>=ratio(lo,bg)?hi:lo;
     }
     out[d[0]]=c;
   });
+  out['ol']=[0,0,0,0.92*smooth(0.03,0.3,lum(out.glass)),1];   /* black outline behind display ink on light glass */
   out['led-t']=ratio(out.led,out.page)>=3.6?out.led:out.ink;
   return out;
 }
