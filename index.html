@@ -49,8 +49,8 @@ button{font:inherit;color:inherit}
 /* faceplate */
 .unit{
   background:linear-gradient(180deg,var(--plate-hi),var(--plate) 14%,var(--plate-lo));
-  border:1px solid var(--key-edge);border-radius:14px;padding:16px;display:grid;gap:14px 12px;
-  grid-template-columns:minmax(0,1fr) 44px;
+  border:1px solid var(--key-edge);border-radius:14px;padding:16px;display:grid;gap:14px 0;
+  grid-template-columns:minmax(0,1fr) 56px;
   grid-template-areas:"top top" "screens theme" "controls controls";
   box-shadow:inset 0 1px 0 var(--hl),0 18px 36px -14px var(--sh);
 }
@@ -78,9 +78,9 @@ button{font:inherit;color:inherit}
 .themebtn[aria-expanded="true"]{color:var(--ink-lamp,var(--ink))}
 .themebtn[aria-expanded="true"]::before{background:var(--amber);box-shadow:0 0 0 .7px var(--pw-ol,transparent),0 0 6px var(--led-w,#ffb23e),0 0 12px var(--led-w2,rgba(255,178,62,.55)),0 0 2px var(--led-g,transparent),0 0 4px var(--led-g,transparent)}
 .themebtn:focus-visible{outline:2px solid var(--led);outline-offset:3px;border-radius:4px}
-.unit{transition:grid-template-columns .5s cubic-bezier(.25,1.25,.4,1),column-gap .5s cubic-bezier(.25,1.25,.4,1)}
-.unit.no-theme{grid-template-columns:minmax(0,1fr) 0px;column-gap:0}
-.theme{justify-self:start;width:44px;min-width:0;transform-origin:left center;transition:opacity .3s ease .08s,transform .55s cubic-bezier(.2,1.6,.4,1) .05s,visibility 0s}
+.unit{transition:grid-template-columns .5s cubic-bezier(.25,1.25,.4,1)}
+.unit.no-theme{grid-template-columns:minmax(0,1fr) 0px}
+.theme{justify-self:start;margin-left:12px;width:44px;min-width:0;transform-origin:left center;transition:opacity .3s ease .08s,transform .55s cubic-bezier(.2,1.6,.4,1) .05s,visibility 0s}
 .unit.no-theme .theme{opacity:0;transform:translateX(-30px) scale(.4,.9);visibility:hidden;pointer-events:none;transition:opacity .2s ease,transform .4s ease,visibility 0s .4s}
 .lamp{font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;font-weight:600;text-transform:uppercase;color:var(--ink-lamp-dim,var(--ink-dim));display:flex;align-items:center;gap:6px}
 .lamp::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px var(--sh)}
@@ -206,14 +206,14 @@ button{font:inherit;color:inherit}
   body{padding-block:10px 24px}
   .shell{max-width:1240px;gap:18px}
   .unit{
-    padding:12px;gap:8px 14px;
-    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 44px;
+    padding:12px;gap:8px 0;
+    grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 58px;
     grid-template-areas:"top controls theme" "screens controls theme";
   }
   .brand{font-size:24px}
   .screens{gap:8px}
   .unit{position:relative}
-  .controls{align-content:end;gap:10px;padding-top:64px}
+  .controls{align-content:end;gap:10px;padding-top:64px;margin-left:14px}
   .unit-top .coin{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:1;width:46px;height:46px}
   .unit-top .lamps{position:absolute;top:12px;right:calc(12px + 58px);margin:0;z-index:1}
   .unit-top .lamps{transition:right .5s cubic-bezier(.25,1.25,.4,1)}
@@ -226,8 +226,9 @@ button{font:inherit;color:inherit}
   .presets{grid-template-columns:repeat(5,1fr);gap:6px}
   .pre span{font-size:14px;letter-spacing:-.04em}
   .theme{min-height:0}
-  .unit.no-theme{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 0px;column-gap:0}
-  .list{grid-template-columns:1fr 1fr;column-gap:28px}
+  .unit.no-theme{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 0px}
+  .theme{margin-left:14px}
+  .list{grid-template-columns:1fr 1fr;grid-template-rows:repeat(7,auto);grid-auto-flow:column;column-gap:28px}
   .row{min-height:48px;padding-block:8px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -314,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 46 -->
+  <!-- Juner build 47 -->
 </main>
 
 <script>
