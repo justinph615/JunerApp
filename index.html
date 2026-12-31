@@ -315,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 49 -->
+  <!-- Juner build 50 -->
 </main>
 
 <script>
@@ -908,8 +908,8 @@ function themeColors(t){
   out['logo-edge']=brightLogo?px('#c040ea'):px('#6a1a8a');
   out['logo-glow']=brightLogo?[215,70,255,0.65,1]:[150,30,190,0.4,1];
   /* small lamp and Theme text: turn dark sooner as the plate lightens */
-  var lampL=px('#e6e6e6'),lampD=px('#000000'),lp=[out.plate];
-  var lampDark=worst(lampD,lp)>=worst(lampL,lp)*0.55;
+  var lampL=px('#f4f1ea'),lampD=px('#000000'),lp=[out.plate];
+  var lampDark=worst(lampD,lp)>=worst(lampL,lp)*1.6;
   out['ink-lamp']=lampDark?lampD:lampL;
   out['ink-lamp-dim']=lampDark?px('#000000'):dimFor(false,lp);
   /* text sitting directly on the page (station list, notes) stays light for longer */
