@@ -296,7 +296,7 @@ button{font:inherit;color:inherit}
 
   </section>
 
-  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 20</span></p>
+  <p class="note">Streams come from the stations' own servers, so this file needs an internet connection. <span style="opacity:.7">Build 21</span></p>
 </main>
 
 <script>
@@ -399,6 +399,7 @@ function failed(st,why){
   if(st.alt&&!st.triedAlt){st.triedAlt=true;st.status='connecting';start(st,st.alt);render();return}
   st.err=why||'';setStatus(st,'error');
 }
+var DEBUG=/[?&]debug\b/.test(location.search);
 var SAFARI=/^((?!chrome|chromium|android|crios|fxios|edg).)*safari/i.test(navigator.userAgent);
 function start(st,url,forceJs){
   var a=st.audio;st.curUrl=url;
@@ -439,9 +440,16 @@ function connect(st){
   a.addEventListener('pause',function(){
     if(a._q){a._q=false;return}
     if(!(on&&!paused&&st.audio===a&&st.s>0.35))return;
-    if(document.visibilityState==='visible'&&performance.now()-(st._auto||0)>4000){
-      st._auto=performance.now();
-      var pr=a.play();if(pr&&pr.catch)pr.catch(function(){if(st.audio===a)pauseRadio()});
+    /* the stream itself dropped: reconnect it, never treat that as a pause */
+    var again=function(){setTimeout(function(){if(st.audio===a&&on&&!paused&&reconnectOk(st))refreshStream(st)},1200)};
+    if(a.ended||a.error){again();return}
+    /* while you are looking at the app a stray pause is never a real pause: keep playing, or reconnect */
+    if(document.visibilityState==='visible'){
+      var now=performance.now();
+      if(now-(st._auto||0)>1200){
+        st._auto=now;
+        var pr=a.play();if(pr&&pr.catch)pr.catch(again);
+      }
       return;
     }
     pauseRadio();
@@ -526,6 +534,11 @@ function pauseRadio(){
   paused=true;clearTimeout(syncT);
   stations.forEach(function(st){var a=st.audio;if(a&&!a.paused){a._q=true;try{a.volume=0;a.pause()}catch(e){}}});
   render();
+}
+function reconnectOk(st){   /* at most 4 quick reconnects per 40 s, then the slower 8 s retry takes over */
+  var t=performance.now();st._rc=(st._rc||[]).filter(function(x){return t-x<40000});
+  if(st._rc.length>=4)return false;
+  st._rc.push(t);return true;
 }
 function refreshStream(st){
   var a=st.audio;if(!a)return;
@@ -649,7 +662,7 @@ function flash(text){
 function statusText(st){
   if(st.status==='live')return 'Live';
   if(st.status==='buffering')return 'Buffering…';
-  if(st.status==='error')return 'Connecting…';   /* no error text; the app retries by itself */
+  if(st.status==='error')return DEBUG?'Stream problem: '+(st.err||'?'):'Connecting…';   /* no error text; the app retries by itself */
   return 'Connecting…';
 }
 function render(){
