@@ -226,7 +226,7 @@ button{font:inherit;color:inherit}
   .pwr{min-height:66px}
   .presets{grid-template-columns:repeat(5,1fr);gap:9px}
   .pre{order:calc(100 - var(--i))}   /* landscape: highest station first */
-  .pre:nth-child(4){grid-column-start:2}   /* short last row sits one square to the right */
+  .pre:nth-child(14){grid-column-start:2}   /* the one empty square is top-left; the rows below are full */
   .pre span{font-size:14px;letter-spacing:-.04em}
   .theme{min-height:0}
   .unit.no-theme{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 0px}
@@ -318,7 +318,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 62 -->
+  <!-- Juner build 63 -->
 </main>
 
 <script>
