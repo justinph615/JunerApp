@@ -226,7 +226,7 @@ button{font:inherit;color:inherit}
   .pwr{min-height:66px}
   .presets{grid-template-columns:repeat(5,1fr);gap:9px}
   .pre{order:calc(100 - var(--i))}   /* landscape: highest station first */
-  .pre:nth-child(14){grid-column-start:2}   /* the one empty square is top-left; the rows below are full */
+  .presets .coin{order:0;justify-self:center;align-self:center;width:58px;height:58px}   /* photo fills the top-left square */
   .pre span{font-size:14px;letter-spacing:-.04em}
   .theme{min-height:0}
   .unit.no-theme{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 0px}
@@ -318,7 +318,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 63 -->
+  <!-- Juner build 64 -->
 </main>
 
 <script>
@@ -1051,6 +1051,19 @@ function fitFreq(){
 }
 function measure(){fitFreq();cw=elDial.clientWidth||cw;render()}
 if(window.ResizeObserver)new ResizeObserver(measure).observe(elDial);else window.addEventListener('resize',measure);
+
+/* landscape: the photo sits in the empty top-left square of the preset grid */
+(function(){
+  if(!window.matchMedia)return;
+  var q=window.matchMedia('(orientation:landscape) and (max-height:600px),(orientation:landscape) and (min-aspect-ratio:6/5) and (min-width:760px)');
+  var coin=$('coin'),home=coin.parentNode,next=coin.nextSibling,box=$('presets');
+  function place(){
+    if(q.matches){if(coin.parentNode!==box)box.appendChild(coin)}
+    else if(coin.parentNode!==home)home.insertBefore(coin,next);
+  }
+  place();
+  if(q.addEventListener)q.addEventListener('change',place);else if(q.addListener)q.addListener(place);
+})();
 
 /* ---------- boot ---------- */
 buildTape();buildMeter();buildList();buildPresets();
