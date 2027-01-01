@@ -214,7 +214,8 @@ button{font:inherit;color:inherit}
   .brand{font-size:24px}
   .screens{gap:12px;grid-template-rows:1fr auto;align-content:stretch}
   .unit{position:relative}
-  .controls{align-content:stretch;gap:14px;margin-left:14px;grid-template-rows:auto 1fr}
+  .controls{align-content:stretch;gap:14px;margin-left:14px;grid-template-rows:1fr auto}
+  .controls .keys{order:2}
   .presets{grid-auto-rows:1fr;align-content:stretch}
   .unit-top .coin{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1;width:46px;height:46px}
   .unit-top .lamps{position:absolute;top:16px;right:16px;margin:0;z-index:1}
@@ -315,7 +316,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 59 -->
+  <!-- Juner build 60 -->
 </main>
 
 <script>
@@ -716,6 +717,7 @@ function buildPresets(){
     var timerH=null,held=false;
     function store(){
       presets[i]=Math.round(freq*10)/10;
+      presets.sort(function(a,b){return a==null?(b==null?0:1):b==null?-1:a-b});offLit=-1;   /* keep the keys lowest to highest */
       held=true;paintPresets();save();flash('Preset stored '+fmt(presets[i]));
     }
     b.addEventListener('pointerdown',function(){held=false;clearTimeout(timerH);timerH=setTimeout(store,650)});
