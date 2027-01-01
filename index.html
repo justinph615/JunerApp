@@ -207,25 +207,23 @@ button{font:inherit;color:inherit}
   body{padding-block:10px 24px}
   .shell{max-width:1240px;gap:18px}
   .unit{
-    padding:12px;gap:8px 0;
+    padding:18px 16px 20px;gap:14px 0;
     grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 58px;
     grid-template-areas:"top top top" "screens controls theme";
   }
   .brand{font-size:24px}
-  .screens{gap:8px;grid-template-rows:1fr auto;align-content:stretch}
+  .screens{gap:12px;grid-template-rows:1fr auto;align-content:stretch}
   .unit{position:relative}
-  .controls{align-content:stretch;gap:10px;margin-left:14px;grid-template-rows:auto 1fr}
+  .controls{align-content:stretch;gap:14px;margin-left:14px;grid-template-rows:auto 1fr}
   .presets{grid-auto-rows:1fr;align-content:stretch}
-  .unit-top .coin{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:1;width:46px;height:46px}
-  .unit-top .lamps{position:absolute;top:12px;right:calc(12px + 58px);margin:0;z-index:1}
-  .unit-top .lamps{transition:right .5s cubic-bezier(.25,1.25,.4,1)}
-  .unit.no-theme .unit-top .lamps{right:12px}
-  .lcd{padding:8px 12px;gap:2px}
+  .unit-top .coin{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1;width:46px;height:46px}
+  .unit-top .lamps{position:absolute;top:16px;right:16px;margin:0;z-index:1}
+  .lcd{padding:12px 14px;gap:4px}
   .freq{font-size:clamp(52px,19vh,84px)}
-  .dial{height:92px}
-  .key{min-height:44px}
-  .pwr{min-height:54px}
-  .presets{grid-template-columns:repeat(5,1fr);gap:6px}
+  .dial{height:118px}
+  .key{min-height:54px}
+  .pwr{min-height:66px}
+  .presets{grid-template-columns:repeat(5,1fr);gap:9px}
   .pre span{font-size:14px;letter-spacing:-.04em}
   .theme{min-height:0}
   .unit.no-theme{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr) 0px}
@@ -317,7 +315,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 58 -->
+  <!-- Juner build 59 -->
 </main>
 
 <script>
