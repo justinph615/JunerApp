@@ -63,7 +63,7 @@ button{font:inherit;color:inherit}
 .coin.off img{filter:brightness(.34) saturate(.45)}
 .brand{font-family:var(--font-display);font-weight:800;font-size:28px;letter-spacing:.08em;line-height:1}
 .brand{min-width:0;padding-left:8px}
-.logo{font-weight:600;letter-spacing:.2em;-webkit-text-stroke:.7px var(--logo-edge,#c030e8);paint-order:stroke fill;transition:text-shadow .4s ease,-webkit-text-stroke-color .4s ease}
+.logo{font-weight:700;letter-spacing:.2em;text-shadow:0 0 5px var(--logo-glow-off,transparent);-webkit-text-stroke:.7px var(--logo-edge,#c030e8);paint-order:stroke fill;transition:text-shadow .4s ease,-webkit-text-stroke-color .4s ease}
 .logo i{font-style:normal;color:var(--lg,#ff8cf0);animation:jn 3.2s ease-in-out infinite;animation-delay:calc(var(--i,0)*.38s - 3.2s)}
 @keyframes jn{0%,100%{color:var(--lgA,#9c70ff)}50%{color:var(--lgB,#ff52e6)}}
 @media (prefers-reduced-motion:reduce){.logo i{animation:none}}
@@ -179,8 +179,8 @@ button{font:inherit;color:inherit}
 .thumb::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:2px;margin-top:-1px;border-radius:1px;background:var(--ink-dim)}
 
 /* station list */
-.air h2{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px}
-.air p{font-size:13px;color:var(--ink-dim);margin:0 0 10px;max-width:60ch}
+.air h2{font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 4px;text-align:center;padding-left:.14em}
+.air p{font-size:13px;color:var(--ink-dim);margin:0 auto 10px;max-width:60ch;text-align:center}
 .list{display:grid;gap:0;border-top:1px solid var(--key-edge)}
 .row{
   appearance:none;-webkit-appearance:none;cursor:pointer;text-align:left;background:transparent;border:0;border-bottom:1px solid var(--key-edge);
@@ -316,7 +316,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 55 -->
+  <!-- Juner build 56 -->
 </main>
 
 <script>
@@ -944,14 +944,15 @@ function themeColors(t){
   out['ink']=lightU?iL:iD;
   out['ink-dim']=dimFor(lightU,ui);
   /* magenta title: bright magenta-pink on dark surfaces, deep magenta on light ones */
-  var lc=px('#ff52e6'),dc=px('#a0088c'),pl=[out.plate,out.page];
+  var lc=px('#ff7af0'),dc=px('#a0088c'),pl=[out.plate,out.page];
   var brightLogo=worst(lc,pl)*1.5>=worst(dc,pl);
-  var pc=px('#9c70ff'),dp=px('#3a1488');   /* purple end of the title */
+  var pc=px('#b898ff'),dp=px('#3a1488');   /* purple end of the title */
   var cA=brightLogo?pc:dp,cB=brightLogo?lc:dc;
   out['lgA']=cA;out['lgB']=cB;
   for(var li=0;li<5;li++)out['lg'+li]=mix(cA,cB,li/4);
   out['logo-edge']=brightLogo?px('#c040ea'):px('#6a1a8a');
   out['logo-glow']=brightLogo?[215,70,255,0.65,1]:[150,30,190,0.4,1];
+  out['logo-glow-off']=brightLogo?[215,90,255,0.4,1]:[150,30,190,0,1];
   /* small lamp and Theme text: turn dark sooner as the plate lightens */
   var lampL=px('#f4f1ea'),lampD=px('#000000'),lp=[out.plate];
   var lampDark=worst(lampD,lp)>=worst(lampL,lp)*1.6;
