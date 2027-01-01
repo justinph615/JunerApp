@@ -72,9 +72,11 @@ button{font:inherit;color:inherit}
 .brand.on .logo{-webkit-text-stroke-color:currentColor;text-shadow:0 0 5px var(--logo-glow),0 0 14px var(--logo-glow)}
 .brand small{display:block;font-size:.5em;font-weight:600;letter-spacing:.05em;line-height:1.25;margin-top:.45em;color:var(--ink-dim)}
 .lamps{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.themebtn{appearance:none;-webkit-appearance:none;cursor:default;-webkit-tap-highlight-color:transparent;background:none;border:0;padding:0 0 0 14px;margin:0;min-height:30px;
+.themebtn{appearance:none;-webkit-appearance:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;background:none;border:0;padding:0;margin:15px 0 0;min-height:0;height:14px;
   font-family:var(--font-mono);font-size:10px;letter-spacing:.12em;font-weight:600;text-transform:uppercase;color:var(--ink-lamp-dim,var(--ink-dim));display:flex;align-items:center;gap:6px}
-.themebtn::before{content:none}
+.themebtn::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--well);box-shadow:inset 0 1px 2px var(--sh)}
+.themebtn[aria-expanded="true"]{color:var(--ink-lamp,var(--ink))}
+.themebtn[aria-expanded="true"]::before{background:radial-gradient(circle at 38% 34%,#fff7cc 0,#ffc24d 38%,#ff7d14 100%);box-shadow:0 0 0 1px rgba(40,25,10,.75),inset 0 -1px 1px rgba(130,45,0,.55),0 0 5px 1px var(--halo,rgba(255,140,30,.5)),0 0 11px var(--halo2,transparent)}
 
 .themebtn:focus-visible{outline:2px solid var(--led);outline-offset:3px;border-radius:4px}
 .unit{transition:grid-template-columns .5s cubic-bezier(.25,1.25,.4,1)}
@@ -315,7 +317,7 @@ button{font:inherit;color:inherit}
   </section>
 
   <p class="note">Streams come from the stations' own servers, so this file needs an internet connection.</p>
-  <!-- Juner build 57 -->
+  <!-- Juner build 58 -->
 </main>
 
 <script>
@@ -772,7 +774,7 @@ function render(){
   var lit=Math.round(s*10);
   meterEls.forEach(function(b,i){b.classList.toggle('lit',live&&i<lit)});
   var tl=!!live;   /* lamp shows the radio itself, so sliding between stations never reads Off */
-  $('lampTuned').classList.toggle('on',tl);
+  $('lampTuned').classList.toggle('on',tl);   /* (lamp has its own no-op click handler below) */
   $('lampTuned').textContent=tl?'On':'Off';
   listEls.forEach(function(o){o.el.classList.toggle('tuned',!!(live&&st===o.st&&s>0.55))});
   var rr=Math.round(freq*10)/10;
@@ -946,7 +948,7 @@ function themeColors(t){
   var lc=px('#ff7af0'),dc=px('#a0088c'),pl=[out.plate,out.page];
   var brightLogo=worst(lc,pl)*1.5>=worst(dc,pl);
   var pc=px('#b898ff'),dp=px('#3a1488');   /* purple end of the title */
-  var dk=1-0.09*(1-smooth(0.1,0.45,t));   /* a touch softer on the darkest themes */
+  var dk=1-0.16*(1-smooth(0.1,0.45,t));   /* a touch softer on the darkest themes */
   if(brightLogo){pc=pc.map(function(v,i){return i<3?v*dk:v});lc=lc.map(function(v,i){return i<3?v*dk:v})}
   var cA=brightLogo?pc:dp,cB=brightLogo?lc:dc;
   out['lgA']=cA;out['lgB']=cB;
@@ -1059,6 +1061,7 @@ function showThemeSlider(open,persist){
   elThemeBtn.setAttribute('aria-label',themeOpen?'Hide theme slider':'Show theme slider');
   if(persist)save();
 }
+$('lampTuned').addEventListener('click',function(e){e.stopPropagation()});
 elThemeBtn.addEventListener('click',function(){showThemeSlider(!themeOpen,true)});
 showThemeSlider(themeOpen,false);
 setupMedia();
